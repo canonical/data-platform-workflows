@@ -34,7 +34,21 @@ def collect(craft_: craft.Craft):
     """Collect platforms to build from *craft.yaml"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", required=True)
+    parser.add_argument(
+        "--architecture-filter",
+        help=(
+            "Comma-separated list of architectures to build"
+            " (e.g. 'amd64' or 'amd64,arm64')"
+            ". All architectures are built if not passed"
+        ),
+        default=None,
+    )
     args = parser.parse_args()
+    architecture_filter = (
+        [architecture.strip() for architecture in args.architecture_filter.split(",")]
+        if args.architecture_filter
+        else None
+    )
     craft_file = pathlib.Path(args.directory, f"{craft_.value}craft.yaml")
     if craft_ is craft.Craft.SNAP:
         craft_file = craft_file.parent / "snap" / craft_file.name
@@ -42,6 +56,8 @@ def collect(craft_: craft.Craft):
     platforms = []
     if craft_ is craft.Craft.CHARM:
         for platform in charmcraft_platforms.get(craft_file):
+            if architecture_filter and platform.architecture not in architecture_filter:
+                continue
             try:
                 runner = RUNNERS[platform.architecture]
             except KeyError:
