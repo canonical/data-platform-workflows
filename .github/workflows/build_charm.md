@@ -8,10 +8,15 @@ jobs:
   build:
     name: Build charm
     uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v0.0.0
+    with:
+      architecture-filter: amd64  # optional: comma-separated list of architectures to build
     permissions:
       contents: read
     cache-mode: none
 ```
+
+### Inputs
+- `architecture-filter` (optional): comma-separated list of architectures to build (e.g. `'amd64'` or `'amd64,arm64'`). All architectures listed in charmcraft.yaml `platforms` are built if not set.
 
 Unless you disable caching (with `cache: false`), remember to add your charm's branch(es) to charmcraftcache: https://github.com/canonical/charmcraftcache?tab=readme-ov-file#usage
 

@@ -18,6 +18,15 @@ on:
         description: Relative path to charm directory from repository directory
         default: .
         type: string
+      architecture-filter:
+        description: |
+          Comma-separated list of architectures to build
+
+          Example: 'amd64' or 'amd64,arm64'
+
+          All architectures listed in charmcraft.yaml `platforms` are built if not set
+        required: false
+        type: string
       charmcraft-snap-revisions:
         description: |
           JSON string with type dict[str, str] of architecture to charmcraft snap revision
@@ -71,9 +80,13 @@ jobs:
           persist-credentials: false
       - name: Collect charm platforms to build from charmcraft.yaml
         id: collect
-        run: collect-charm-platforms --directory="${VAR_DIRECTORY}"
+        run: >
+          collect-charm-platforms
+          --directory="${VAR_DIRECTORY}"
+          ${VAR_ARCHITECTURE_FILTER:+"--architecture-filter=${VAR_ARCHITECTURE_FILTER}"}
         env:
           VAR_DIRECTORY: ${{ inputs.path-to-charm-directory }}
+          VAR_ARCHITECTURE_FILTER: ${{ inputs.architecture-filter }}
     outputs:
       platforms: ${{ steps.collect.outputs.platforms }}
     permissions:
